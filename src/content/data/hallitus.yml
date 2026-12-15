@@ -1,0 +1,4 @@
+jasenet:
+  - { nimi: Esimerkki Henkilö, rooli: Puheenjohtaja, kuva: "", kuvaus: "" }
+  - { nimi: Malli Henkilö, rooli: Hallituksen jäsen, kuva: "", kuvaus: "" }
+toimijat: []

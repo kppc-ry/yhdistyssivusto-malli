@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import MembershipForm from '../components/MembershipForm.astro';
+import { getData } from '../lib/content';
+const { jasenyydet } = await getData('jasenyydet');
+---
+<Base title="Liity jäseneksi" description="Hae Esimerkkiyhdistys ry:n jäseneksi.">
+  <PageHero label="Jäsenyys" title="Liity *jäseneksi*" intro="Täytä hakemus, niin hallitus käsittelee sen. Maksuohjeet saat sähköpostiin hyväksymisen jälkeen." />
+  <section class="section" aria-labelledby="jasenyydet-otsikko">
+    <div class="wrap">
+      <h2 id="jasenyydet-otsikko">Jäsenyydet</h2>
+      <ul class="cards lista" role="list">
+        {jasenyydet.map((j) => <li class="card"><h3>{j.nimi}</h3>{j.hinta && <p class="badge">{j.hinta}</p>}<p>{j.kuvaus}</p></li>)}
+      </ul>
+    </div>
+  </section>
+  <section class="section section--alt" aria-label="Jäsenhakemus"><div class="wrap kapea"><MembershipForm /></div></section>
+</Base>
+<style>
+  .lista { list-style: none; padding: 0; margin: 2rem 0 0; }
+  .kapea { max-width: 52rem; }
+</style>

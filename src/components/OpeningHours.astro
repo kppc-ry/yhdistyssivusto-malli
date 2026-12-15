@@ -1,0 +1,38 @@
+---
+import Icon from './Icon.astro';
+import { getData } from '../lib/content';
+interface Props { heading?: 'h2' | 'h3' }
+const { heading = 'h2' } = Astro.props;
+const a = await getData('aukioloajat');
+const H = heading;
+---
+<div class="hours card">
+  <span class="hours__corner" aria-hidden="true"><Icon name="kello" /></span>
+  <p class="label">Aukioloajat</p>
+  <H class="hours__title">Milloin <span class="hl">auki?</span></H>
+  {a.tiedote && <p class="hours__note">{a.tiedote}</p>}
+  {a.ajat.length > 0 && (
+  <dl class="hours__list">
+    {a.ajat.map((r) => (
+      <div class="hours__row">
+        <dt>{r.paivat}</dt>
+        <dd>{r.kellonaika}{r.lisatieto && <span class="hours__extra">{r.lisatieto}</span>}</dd>
+      </div>
+    ))}
+  </dl>
+  )}
+  {a.poikkeukset && <p class="hours__exceptions"><strong>Poikkeukset:</strong> {a.poikkeukset}</p>}
+</div>
+<style>
+  .hours { background: var(--surface); border: 2px solid var(--accent); }
+  .hours__corner { position: absolute; top: -1.1rem; right: 1.2rem; width: 3rem; height: 3rem; display: grid; place-items: center; background: var(--yellow); color: var(--ink); transform: rotate(8deg); }
+  .hours__corner :global(svg) { width: 1.8rem; height: 1.8rem; }
+  .hours__title { font-size: clamp(2rem, 6vw, 2.8rem); }
+  .hours__note { color: var(--muted); font-size: .95rem; }
+  .hours__list { margin: 0; }
+  .hours__row { display: flex; justify-content: space-between; gap: 1rem; padding: .8rem 0; border-top: 1px dashed var(--line); }
+  .hours__row dt { font-family: var(--font-mono); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+  .hours__row dd { margin: 0; text-align: right; font-family: var(--font-display); font-size: 1.4rem; color: var(--accent); line-height: 1.2; }
+  .hours__extra { display: block; font-family: var(--font-body); font-size: .85rem; color: var(--muted); }
+  .hours__exceptions { margin: 1rem 0 0; font-size: .95rem; }
+</style>

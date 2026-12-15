@@ -1,0 +1,45 @@
+arvot:
+  - otsikko: Hyvinvointi ja osallisuus
+    teksti: Jokaisella nuorella on paikka, jossa saa olla oma itsensä ja jossa omalla äänellä on merkitystä.
+    ikoni: sydan
+  - otsikko: Sukupolvien ymmärrys
+    teksti: Nuoret ja aikuiset samassa pöydässä. Kuunnellaan, opitaan toisiltamme ja rakennetaan yhdessä.
+    ikoni: kadet
+  - otsikko: Omaehtoinen toiminta
+    teksti: Nuoret ideoivat, järjestävät ja päättävät. Aikuiset tukevat ja mahdollistavat.
+    ikoni: kruunu
+tilassa:
+  - otsikko: Pelit ja biljardi
+    teksti: Konsolit, lautapelit ja biljardipöytä. Tule haastamaan.
+    ikoni: peli
+  - otsikko: Oleskelu ja kaverit
+    teksti: Sohva, musiikki ja hyvä seura. Ei tarvitse tehdä mitään erityistä.
+    ikoni: sohva
+  - otsikko: Läksyt ja opiskelu
+    teksti: Rauhallinen nurkka ja apua, kun tehtävä jumittaa.
+    ikoni: kirja
+  - otsikko: Työpajat ja kokeilut
+    teksti: Työpajoja, harrastuskokeiluja ja yhteisöllisiä tempauksia matalalla kynnyksellä.
+    ikoni: tyokalu
+  - otsikko: Teemaillat ja tapahtumat
+    teksti: Turnaukset, leffaillat ja nuorten itse suunnittelemat illat.
+    ikoni: tahti
+  - otsikko: Omat projektit
+    teksti: Onko sinulla idea? Tilassa voi toteuttaa omia projekteja yhdessä muiden kanssa.
+    ikoni: mikki
+periaatteet:
+  - otsikko: Matala kynnys
+    teksti: Tilaan voi tulla ilman ilmoittautumista ja ilman maksua. Riittää, että tulet sellaisena kuin olet.
+    ikoni: ovi
+  - otsikko: Turvallisuus
+    teksti: Paikalla on aina turvallisia aikuisia. Yhteiset pelisäännöt pitävät huolen, että kaikilla on hyvä olla.
+    ikoni: kilpi
+  - otsikko: Osallistavuus
+    teksti: Nuoret ovat mukana tekemässä tilan sääntöjä, ilmettä ja ohjelmaa.
+    ikoni: kadet
+  - otsikko: Vapaaehtoiset
+    teksti: Toiminta pyörii vapaaehtoisten aikuisten ja nuorten voimin.
+    ikoni: sydan
+  - otsikko: Rahoitus
+    teksti: Toiminta rahoitetaan avustuksilla ja sponsoreiden tuella, ja se on nuorille maksutonta.
+    ikoni: kolikko

@@ -1,0 +1,95 @@
+---
+// Jäsenhakemus → Worker POST /api/jasenhakemus → sama Google-skripti kuin yhteydenotossa.
+// Kun JASENLOMAKE_AUKI on false, lomake näkyy esikatseluna eikä lähetä mitään.
+import { getData } from '../lib/content';
+import { JASENLOMAKE_AUKI as auki } from '../lib/jasenyys';
+import Icon from './Icon.astro';
+import '../styles/lomake.css';
+const { jasenyydet } = await getData('jasenyydet');
+---
+<form class="cform" id="lomake" data-mform novalidate>
+  <p class="label">Jäsenhakemus</p>
+  <h2 class="cform__title">Hae <span class="hl">jäseneksi</span></h2>
+  {!auki && <div class="cform__notice"><p><b>Esikatselu:</b> lomake ei ole vielä käytössä. Tietoja ei voi lähettää.</p></div>}
+  <p class="muted">Kysymme vain välttämättömät tiedot. Kaikki kentät ovat pakollisia.</p>
+  <fieldset class="lomake-osa" disabled={!auki}>
+    <legend class="visually-hidden">Jäsenhakemuksen tiedot</legend>
+    <div class="cform__grid">
+      <div class="field field--wide">
+        <label for="mf-j">Jäsenyys</label>
+        <select id="mf-j" name="jasenyys" required>
+          {jasenyydet.map((j) => <option value={j.nimi}>{j.nimi}{j.hinta && ` – ${j.hinta}`}</option>)}
+        </select>
+      </div>
+      <div class="field field--wide">
+        <label for="mf-h">Kuka hakee?</label>
+        <select id="mf-h" data-hakija><option value="henkilo">Yksityishenkilö</option><option value="yhteiso">Yritys, yhdistys tai muu yhteisö</option></select>
+      </div>
+      <div class="field" data-yr hidden><label for="mf-y">Yrityksen tai yhteisön nimi</label><input id="mf-y" name="yritys" autocomplete="organization" maxlength="120" required disabled /></div>
+      <div class="field" data-yr hidden><label for="mf-t">Y-tunnus</label><input id="mf-t" name="ytunnus" placeholder="1234567-8" pattern="\d{7}-\d" maxlength="9" required disabled /></div>
+      <div class="field"><label for="mf-n" data-nimi>Täydellinen nimi</label><input id="mf-n" name="nimi" autocomplete="name" required maxlength="100" /></div>
+      <div class="field"><label for="mf-k">Kotipaikka (kunta)</label><input id="mf-k" name="kotipaikka" autocomplete="address-level2" required maxlength="80" /></div>
+      <div class="field field--wide"><label for="mf-e">Sähköposti</label><input id="mf-e" name="email" type="email" autocomplete="email" required maxlength="200" /></div>
+      <div class="field field--wide field--check">
+        <input id="mf-s" name="sitoumus" type="checkbox" required />
+        <label for="mf-s">Haen jäseneksi ja sitoudun noudattamaan yhdistyksen <a href="/saannot/">sääntöjä</a>.</label>
+      </div>
+      <div class="hp" aria-hidden="true"><label for="mf-hp">Älä täytä</label><input id="mf-hp" type="checkbox" name="botcheck" tabindex="-1" /></div>
+    </div>
+    <p class="muted">Käytämme tietoja hakemuksen käsittelyyn ja jäsenyyden hoitamiseen. Lue lisää: <a href="/tietosuoja/">tietosuojaseloste</a>.</p>
+    <p class="cform__error" data-err role="alert" hidden></p>
+    <button type="submit" class="btn btn--primary"><Icon name="sydan" class="i" /> Lähetä hakemus</button>
+  </fieldset>
+  <div class="cform__done" data-done tabindex="-1" hidden>
+    <p class="cform__done-title"><span class="hl">Kiitos!</span> Hakemus on lähetetty.</p>
+    <p>Hallitus käsittelee hakemuksen. Saat sähköpostiin päätöksen ja maksuohjeet. Älä maksa vielä.</p>
+  </div>
+</form>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-mform]').forEach((form) => {
+    const q = <T extends HTMLElement>(s: string) => form.querySelector<T>(s)!;
+    const select = q<HTMLSelectElement>('[data-hakija]'), err = q('[data-err]'), done = q('[data-done]'), btn = q<HTMLButtonElement>('[type=submit]');
+    const paivita = () => {
+      const yr = select.value === 'yhteiso';
+      form.querySelectorAll<HTMLElement>('[data-yr]').forEach((el) => { el.hidden = !yr; el.querySelector('input')!.disabled = !yr; });
+      q('[data-nimi]').textContent = yr ? 'Yhteyshenkilön nimi' : 'Täydellinen nimi';
+    };
+    select.addEventListener('change', paivita);
+    paivita();
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (q<HTMLFieldSetElement>('fieldset').disabled) return;
+      err.hidden = true;
+      form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+      const bad = Array.from(form.querySelectorAll<HTMLInputElement>('input, select')).find((el) => !el.checkValidity());
+      if (bad) {
+        bad.setAttribute('aria-invalid', 'true');
+        const nimi = form.querySelector(`label[for="${bad.id}"]`)?.textContent ?? 'kenttä';
+        err.textContent = bad.type === 'checkbox' ? 'Vahvista, että haet jäseneksi ja sitoudut sääntöihin.' : `Tarkista kenttä: ${nimi}.`;
+        err.hidden = false; bad.focus();
+        return;
+      }
+      const d = new FormData(form);
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/jasenhakemus', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ jasenyys: d.get('jasenyys'), nimi: d.get('nimi'), kotipaikka: d.get('kotipaikka'), email: d.get('email'), yritys: d.get('yritys') ?? '', ytunnus: d.get('ytunnus') ?? '', sitoumus: true, ansa: d.get('botcheck') ? 1 : 0 }),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json.success) throw new Error();
+        Array.from(form.children).forEach((c) => { if (c !== done) (c as HTMLElement).hidden = true; });
+        done.hidden = false; done.focus();
+      } catch {
+        err.textContent = 'Lähetys epäonnistui. Kokeile hetken päästä uudelleen.'; err.hidden = false;
+        btn.disabled = false;
+      }
+    });
+  });
+</script>
+<style>
+  .lomake-osa { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .lomake-osa:disabled { opacity: .75; }
+</style>

@@ -1,0 +1,12 @@
+---
+import { highlight } from '../lib/content';
+interface Props { label?: string; title: string; intro?: string; level?: 'h1' | 'h2'; id?: string }
+const { label, title, intro, level = 'h2', id } = Astro.props;
+const Tag = level;
+---
+<div class="section-head">
+  {label && <p class="label">{label}</p>}
+  <Tag id={id} set:html={highlight(title)} />
+  {intro && <p class="lead">{intro}</p>}
+  <slot />
+</div>

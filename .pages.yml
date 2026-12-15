@@ -1,0 +1,187 @@
+# Pages CMS -asetukset (https://pagescms.org). Määrittää, mitä toimittajat voivat muokata selaimessa.
+media:
+  input: src/assets/uploads
+  output: /src/assets/uploads
+  extensions: [jpg, jpeg, png, webp]
+
+content:
+  - name: aukioloajat
+    label: "⏰ Aukioloajat"
+    type: file
+    path: src/content/data/aukioloajat.yml
+    fields:
+      - { name: tiedote, label: "Tiedote aukioloaikojen yläpuolella", type: text }
+      - name: ajat
+        label: Aukioloajat
+        type: object
+        list: true
+        fields:
+          - { name: paivat, label: "Päivä(t), esim. Ma–To", type: string, required: true }
+          - { name: kellonaika, label: "Kellonaika, esim. 15–20", type: string, required: true }
+          - { name: lisatieto, label: "Lisätieto (vapaaehtoinen)", type: string }
+      - { name: poikkeukset, label: "Poikkeukset, esim. joululoma (vapaaehtoinen)", type: text }
+
+  - name: yleiset
+    label: "📇 Yhteystiedot ja somelinkit"
+    type: file
+    path: src/content/data/yleiset.yml
+    fields:
+      - { name: nimi, label: Yhdistyksen virallinen nimi, type: string, required: true }
+      - { name: lyhenne, label: Lyhenne, type: string, required: true }
+      - { name: kuvaus, label: "Sivuston kuvaus hakukoneille ja jakoihin (1–2 lausetta)", type: text, required: true }
+      - { name: sahkoposti, label: Sähköposti, type: string }
+      - { name: puhelin, label: Puhelin, type: string }
+      - name: osoite
+        label: Osoite
+        type: object
+        fields:
+          - { name: katu, label: Katuosoite, type: string }
+          - { name: postinumero, label: Postinumero, type: string }
+          - { name: kaupunki, label: Kaupunki, type: string }
+      - { name: ytunnus, label: Y-tunnus, type: string }
+      - { name: instagram, label: "Instagram-osoite (koko linkki)", type: string }
+      - { name: tiktok, label: "TikTok-osoite (koko linkki)", type: string }
+
+  - name: kokouskutsut
+    label: "📣 Kokouskutsut"
+    type: file
+    path: src/content/data/kokouskutsut.yml
+    fields:
+      - name: kutsut
+        label: "Kutsut (julkaise sääntöjen määräajassa ja lähetä myös jäsenten sähköpostiin). Sivu on julkinen: älä lisää etäkokouslinkkejä tai henkilötietoja."
+        type: object
+        list: true
+        fields:
+          - { name: otsikko, label: "Kokous, esim. Syyskokous 2026", type: string, required: true }
+          - { name: aika, label: "Aika, esim. Ke 16.12.2026 klo 18.00", type: string, required: true }
+          - { name: paikka, label: "Paikka ja tieto etäosallistumisesta", type: string }
+          - { name: julkaistu, label: "Kutsu julkaistu, esim. 1.12.2026", type: string }
+          - { name: asiat, label: "Käsiteltävät asiat (jokainen omalle rivilleen). Mainitse sääntömuutos tai purkaminen, jos niistä päätetään.", type: text }
+
+  - name: jasenyydet
+    label: "🎟️ Jäsenyydet ja hinnat"
+    type: file
+    path: src/content/data/jasenyydet.yml
+    fields:
+      - name: jasenyydet
+        label: Jäsenyydet (tarkista omista säännöistä)
+        type: object
+        list: true
+        fields:
+          - { name: id, label: "Tunnus (pienillä kirjaimilla, ei välejä, esim. yritysjasen)", type: string, required: true }
+          - { name: nimi, label: Jäsenyyden nimi, type: string, required: true }
+          - { name: hinta, label: "Hinta, esim. 10 € / vuosi", type: string }
+          - { name: kuvaus, label: Lyhyt kuvaus, type: text }
+
+  - name: etusivu
+    label: "🏠 Etusivu"
+    type: file
+    path: src/content/data/etusivu.yml
+    fields:
+      - { name: hero_label, label: "Pieni label otsikon yläpuolella", type: string }
+      - { name: hero_otsikko, label: "Pääotsikko (*tähtien väliin* kirjoitettu teksti näkyy keltaisella tussifontilla)", type: string, required: true }
+      - { name: hero_teksti, label: Esittelyteksti, type: text }
+      - { name: hero_kuva, label: "Iso kuva (vaakakuva, vähintään 1600 px leveä)", type: image }
+      - { name: hero_kuva_alt, label: "Kuvan kuvaus näkövammaisille (mitä kuvassa on?)", type: string }
+      - { name: tagit, label: "Tarratagit, esim. #NUORET", type: string, list: true }
+      - name: tilastot
+        label: Tilastorivi
+        type: object
+        list: true
+        fields:
+          - { name: luku, label: "Iso luku/teksti", type: string, required: true }
+          - { name: teksti, label: Selite, type: string, required: true }
+
+  - name: toiminta
+    label: "🎮 Toiminta, arvot ja periaatteet"
+    type: file
+    path: src/content/data/toiminta.yml
+    fields:
+      - name: arvot
+        label: Arvot / toiminnan kärjet
+        type: object
+        list: true
+        fields:
+          - { name: otsikko, label: Otsikko, type: string, required: true }
+          - { name: teksti, label: Teksti, type: text }
+          - name: ikoni
+            label: Ikoni
+            type: select
+            options:
+              values: [kruunu, sydan, kadet, peli, sohva, kirja, tyokalu, tahti, ovi, kilpi, kolikko, mikki, kamera]
+      - name: tilassa
+        label: "Mitä tilassa tehdään"
+        type: object
+        list: true
+        fields:
+          - { name: otsikko, label: Otsikko, type: string, required: true }
+          - { name: teksti, label: Teksti, type: text }
+          - name: ikoni
+            label: Ikoni
+            type: select
+            options:
+              values: [kruunu, sydan, kadet, peli, sohva, kirja, tyokalu, tahti, ovi, kilpi, kolikko, mikki, kamera]
+      - name: periaatteet
+        label: "Toiminnan periaatteet"
+        type: object
+        list: true
+        fields:
+          - { name: otsikko, label: Otsikko, type: string, required: true }
+          - { name: teksti, label: Teksti, type: text }
+          - name: ikoni
+            label: Ikoni
+            type: select
+            options:
+              values: [kruunu, sydan, kadet, peli, sohva, kirja, tyokalu, tahti, ovi, kilpi, kolikko, mikki, kamera]
+
+  - name: hallitus
+    label: "👥 Hallitus ja toimijat"
+    type: file
+    path: src/content/data/hallitus.yml
+    fields:
+      - name: jasenet
+        label: Hallituksen jäsenet
+        type: object
+        list: true
+        fields:
+          - { name: nimi, label: Nimi, type: string, required: true }
+          - { name: rooli, label: Rooli, type: string, required: true }
+          - { name: kuva, label: "Kuva (vapaaehtoinen, kysy lupa!)", type: image }
+          - { name: kuvaus, label: Lyhyt esittely, type: text }
+      - name: toimijat
+        label: Muut toimijat ja ryhmät
+        type: object
+        list: true
+        fields:
+          - { name: nimi, label: Nimi, type: string, required: true }
+          - { name: rooli, label: Rooli, type: string, required: true }
+          - { name: kuvaus, label: Kuvaus, type: text }
+
+  - name: kumppanit
+    label: "🤝 Yhteistyökumppanit"
+    type: file
+    path: src/content/data/kumppanit.yml
+    fields:
+      - name: kumppanit
+        label: Kumppanit
+        type: object
+        list: true
+        fields:
+          - { name: nimi, label: Nimi, type: string, required: true }
+          - { name: logo, label: "Logo (mieluiten PNG läpinäkyvällä taustalla)", type: image }
+          - { name: linkki, label: "Verkkosivu (koko linkki)", type: string }
+          - { name: kuvaus, label: Lyhyt kuvaus, type: text }
+
+  - name: tekstit
+    label: "📝 Sivujen tekstit"
+    type: collection
+    path: src/content/tekstit/fi
+    format: yaml-frontmatter
+    view:
+      fields: [otsikko, label]
+      primary: otsikko
+    fields:
+      - { name: otsikko, label: Otsikko, type: string, required: true }
+      - { name: label, label: "Pieni label otsikon yläpuolella", type: string }
+      - { name: ingressi, label: "Ingressi (lyhyt johdanto, vapaaehtoinen)", type: text }
+      - { name: body, label: Teksti, type: rich-text }

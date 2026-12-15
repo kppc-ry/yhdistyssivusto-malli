@@ -1,0 +1,88 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { ui } from '../i18n/fi';
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => path === href || path.startsWith(href);
+---
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <Logo />
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-btn>
+      <Icon name="valikko" class="menu-btn__open" />
+      <Icon name="sulje" class="menu-btn__close" />
+      <span class="visually-hidden" data-menu-label>{ui.menu}</span>
+    </button>
+    <nav id="site-nav" class="site-nav" aria-label="Päävalikko" data-menu>
+      <ul>
+        {ui.nav.map((item) => (
+          <li><a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a></li>
+        ))}
+        <li class="site-nav__cta"><a class="btn btn--primary" href={ui.cta.href} aria-current={isCurrent(ui.cta.href) ? 'page' : undefined}>{ui.cta.label}</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('[data-menu-btn]');
+  const nav = document.querySelector<HTMLElement>('[data-menu]');
+  const label = document.querySelector<HTMLElement>('[data-menu-label]');
+  if (btn && nav) {
+    const set = (open: boolean) => {
+      btn.setAttribute('aria-expanded', String(open));
+      nav.classList.toggle('is-open', open);
+      document.body.classList.toggle('menu-open', open);
+      if (label) label.textContent = open ? 'Sulje valikko' : 'Valikko';
+    };
+    btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && nav.classList.contains('is-open')) { set(false); btn.focus(); }
+    });
+    window.matchMedia('(min-width: 960px)').addEventListener('change', () => set(false));
+  }
+</script>
+
+<style>
+  .site-header {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--bg); /* ei backdrop-filteriä: se rikkoisi mobiilivalikon position:fixed */
+    border-bottom: 1px solid var(--line);
+  }
+  .site-header__inner { display: flex; align-items: center; justify-content: space-between; min-height: 4.25rem; gap: 1rem; }
+  .menu-btn {
+    display: grid; place-items: center; width: 48px; height: 48px; padding: 0;
+    background: var(--accent); color: var(--ink); border: 0; border-radius: var(--radius); cursor: pointer;
+  }
+  .menu-btn :global(svg) { width: 26px; height: 26px; }
+  .menu-btn :global(.menu-btn__close), .menu-btn[aria-expanded='true'] :global(.menu-btn__open) { display: none; }
+  .menu-btn[aria-expanded='true'] :global(.menu-btn__close) { display: block; }
+
+  .site-nav ul { list-style: none; margin: 0; padding: 0; }
+  .site-nav a:not(.btn) {
+    font-family: var(--font-mono); font-weight: 700; font-size: .9rem; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--text); text-decoration: none;
+  }
+  .site-nav a:not(.btn):hover, .site-nav a[aria-current='page']:not(.btn) { color: var(--yellow); }
+
+  @media (max-width: 959px) {
+    .site-nav {
+      display: none; position: fixed; inset: 4.25rem 0 0 0; background: var(--bg); overflow-y: auto;
+      padding: 2rem var(--gutter) 3rem; border-top: 3px solid var(--accent);
+    }
+    .site-nav.is-open { display: block; }
+    .site-nav li { border-bottom: 1px solid var(--line); }
+    .site-nav a:not(.btn) {
+      display: block; padding: 1rem 0; font-family: var(--font-display); font-weight: 400; font-size: 2.2rem; letter-spacing: .02em;
+    }
+    .site-nav__cta { border: 0 !important; padding-top: 2rem; }
+    .site-nav__cta .btn { width: 100%; }
+    :global(body.menu-open) { overflow: hidden; }
+  }
+  @media (min-width: 960px) {
+    .menu-btn { display: none; }
+    .site-nav ul { display: flex; align-items: center; gap: 1.6rem; }
+    .site-nav a[aria-current='page']:not(.btn) { text-decoration: underline; text-decoration-color: var(--accent-2); text-underline-offset: 6px; }
+    .site-nav__cta .btn { min-height: 44px; padding: .55em 1.1em; }
+  }
+</style>

@@ -1,0 +1,70 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import TextSection from '../components/TextSection.astro';
+import SectionHead from '../components/SectionHead.astro';
+import OpeningHours from '../components/OpeningHours.astro';
+import PhotoSlot from '../components/PhotoSlot.astro';
+import Events from '../components/Events.astro';
+import Icon from '../components/Icon.astro';
+import { getData } from '../lib/content';
+import { formLink } from '../lib/forms';
+const t = await getData('toiminta');
+---
+<Base title="Nuorisotila" description="Nuorisotila. Pelit, biljardi, läksyt, työpajat ja teemaillat – maksutta ja matalalla kynnyksellä.">
+  <PageHero label="Nuorisotila" title="Nuorten *oma* tila" intro="Maksuton ja matalan kynnyksen paikka alueen nuorille."
+    anchors={[{ href: '#mika', label: '#MIKÄ' }, { href: '#aukioloajat', label: '#AUKIOLOAJAT' }, { href: '#toiminta', label: '#TOIMINTA' }, { href: '#vaikuttaminen', label: '#VAIKUTA' }]} />
+
+  <section class="section" id="mika" aria-labelledby="mika-otsikko">
+    <div class="wrap split">
+      <div><TextSection id="nuorisotila-mika" anchor="mika" /></div>
+      <PhotoSlot shape="slant" ratio="4 / 3" label="Kuva tilasta tähän" />
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="tilassa-otsikko">
+    <div class="wrap">
+      <SectionHead label="Tilassa" title="Mitä *tehdään?*" id="tilassa-otsikko" />
+      <ul class="cards plain-list" role="list">
+        {t.tilassa.map((a) => (<li class="card"><Icon name={a.ikoni} class="card__icon" /><h3>{a.otsikko}</h3><p>{a.teksti}</p></li>))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="aukioloajat" aria-label="Aukioloajat">
+    <div class="wrap split split--even">
+      <OpeningHours />
+      <div>
+        <SectionHead label="Periaatteet" title="Näin *toimitaan*" />
+        <ul class="principles plain-list" role="list">
+          {t.periaatteet.map((p) => (<li><Icon name={p.ikoni} class="principles__icon" /><div><h3>{p.otsikko}</h3><p>{p.teksti}</p></div></li>))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="toiminta" aria-labelledby="toiminta-otsikko">
+    <div class="wrap">
+      <SectionHead label="Toiminta ja tapahtumat" title="Tulossa *seuraavaksi*" id="toiminta-otsikko" />
+      <Events limit={3} showAllLink />
+    </div>
+  </section>
+
+  <section class="section" id="vaikuttaminen" aria-labelledby="vaikuttaminen-otsikko">
+    <div class="wrap split">
+      <div>
+        <TextSection id="nuorisotila-vaikuttaminen" anchor="vaikuttaminen" />
+        <a class="btn btn--primary" style="margin-top:1.5rem" href={formLink('nuori')}>Haluan mukaan</a>
+      </div>
+      <PhotoSlot shape="tilt" ratio="1 / 1" label="Vaikuttajaryhmän kuva" />
+    </div>
+  </section>
+</Base>
+<style>
+  .plain-list { list-style: none; padding: 0; margin: 0; }
+  .principles { display: grid; gap: 1.25rem; }
+  .principles li { display: grid; grid-template-columns: 2.5rem 1fr; gap: 1rem; }
+  .principles h3 { font-size: 1.3rem; margin-bottom: .2em; }
+  .principles p { margin: 0; color: var(--muted); }
+  :global(.principles__icon) { width: 2.2rem; height: 2.2rem; color: var(--accent-2); }
+</style>

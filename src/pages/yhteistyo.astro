@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import TextSection from '../components/TextSection.astro';
+import SectionHead from '../components/SectionHead.astro';
+import { Image } from 'astro:assets';
+import { getData, resolveImage } from '../lib/content';
+import { formLink } from '../lib/forms';
+const k = await getData('kumppanit');
+---
+<Base title="Yhteistyö" description="Yhdistyksen yhteistyökumppanit ja tavat lähteä mukaan tukemaan nuoria.">
+  <PageHero label="Yhteistyö" title="Yhdessä *nuorten* puolesta"
+    anchors={[{ href: '#kumppanit', label: '#KUMPPANIT' }, { href: '#verkosto', label: '#VERKOSTO' },{ href: '#tule-mukaan', label: '#TULE MUKAAN' }]} />
+
+  <section class="section" id="kumppanit" aria-labelledby="kumppanit-otsikko">
+    <div class="wrap">
+      <SectionHead label="Kumppanit" title="Mukana *tekemässä*" id="kumppanit-otsikko" />
+      <ul class="partners" role="list">
+        {k.kumppanit.map((p) => {
+          const logo = resolveImage(p.logo);
+          const inner = (
+            <>
+              <span class="badge">Kumppani</span>
+              <span class="partner__logo">{logo ? <Image src={logo} alt={p.nimi} height={80} /> : <span class="partner__name">{p.nimi}</span>}</span>
+              {p.kuvaus && <span class="partner__desc">{p.kuvaus}</span>}
+            </>
+          );
+          return <li class="partner card">{p.linkki ? <a href={p.linkki} rel="noopener" class="partner__link">{inner}</a> : <div class="partner__link">{inner}</div>}</li>;
+        })}
+        <li class="partner partner--you">
+          <a href="#tule-mukaan" class="partner__link"><span class="partner__name">Teidän logo tähän?</span></a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="verkosto" aria-labelledby="verkosto-otsikko">
+    <div class="wrap">
+      <TextSection id="verkosto" anchor="verkosto" />
+    </div>
+  </section>
+
+  <section class="section" id="tule-mukaan" aria-labelledby="tule-mukaan-otsikko">
+    <div class="wrap">
+      <TextSection id="yhteistyo-tule-mukaan" anchor="tule-mukaan" />
+      <div class="btn-row" style="margin-top:2rem">
+        <a class="btn btn--primary" href={formLink('yhteistyo')}>Ota yhteyttä</a>
+        <a class="btn btn--ghost" href="/tue-toimintaa/#yritysyhteistyo">Yritysyhteistyö</a>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .partners { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
+  .partner__link { display: flex; flex-direction: column; gap: 1rem; height: 100%; color: var(--text); text-decoration: none; }
+  a.partner__link:hover .partner__name { color: var(--accent); }
+  .partner__logo { display: flex; align-items: center; min-height: 5rem; }
+  .partner__logo :global(img) { max-height: 80px; width: auto; }
+  .partner__name { font-family: var(--font-display); font-size: 2.2rem; text-transform: uppercase; line-height: 1; }
+  .partner__desc { color: var(--muted); font-size: .95rem; }
+  .partner--you { border: 2px dashed var(--line); padding: 1.5rem; display: flex; }
+  .partner--you .partner__link { justify-content: center; }
+  .partner--you .partner__name { font-size: 1.6rem; color: var(--muted); }
+</style>

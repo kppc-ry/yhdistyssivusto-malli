@@ -1,0 +1,32 @@
+/* Lomakkeiden yhteiset tyylit: ContactForm ja MembershipForm */
+.cform { background: var(--surface); border: 2px solid var(--accent); box-shadow: 6px 6px 0 var(--shade); padding: clamp(1.25rem, 4vw, 2.25rem); }
+.cform__title { font-size: clamp(1.9rem, 6vw, 2.6rem); }
+.cform__grid { display: grid; gap: 1.1rem; margin: 1.5rem 0; }
+@media (min-width: 700px) { .cform__grid { grid-template-columns: 1fr 1fr; } .field--wide { grid-column: 1 / -1; } }
+.field { display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
+.field label { font-family: var(--font-mono); font-weight: 700; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; }
+.field input:not([type='checkbox']), .field select, .field textarea {
+  width: 100%; min-height: 48px; padding: .7rem .8rem; font: inherit; font-size: 1rem; color: var(--text);
+  background: var(--bg); border: 2px solid var(--line); border-radius: var(--radius);
+}
+.field textarea { resize: vertical; min-height: 8rem; }
+.field input:focus, .field select:focus, .field textarea:focus { outline: 3px solid #fff; outline-offset: 1px; border-color: var(--accent); }
+.field [aria-invalid='true'] { border-color: #ff6b6b; }
+.field--check { flex-direction: row; align-items: flex-start; gap: .75rem; }
+.field--check input { width: 1.4rem; height: 1.4rem; margin-top: .1rem; accent-color: var(--accent); flex: none; }
+.field--check label { font-family: var(--font-body); font-weight: 400; font-size: .95rem; letter-spacing: 0; text-transform: none; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.cform { position: relative; }
+.cform__notice { margin-top: 1rem; padding: .85rem 1rem; border-left: 4px solid var(--accent-2); background: rgba(255, 255, 255, .08); font-size: .95rem; }
+.cform__notice p { margin: 0; }
+.cform__notice p + p { margin-top: .5rem; }
+.cform__error { background: rgba(255, 107, 107, .12); border-left: 4px solid #ff6b6b; padding: .75rem 1rem; }
+.cform__done { outline: none; }
+.cform__done-title { font-family: var(--font-display); font-size: 2rem; text-transform: uppercase; margin-bottom: .25rem; }
+.cmail__addr { font-family: var(--font-display); font-size: clamp(1.6rem, 6vw, 2.4rem); text-transform: uppercase; margin: .5rem 0; overflow-wrap: anywhere; }
+.cmail__addr a { text-decoration: none; }
+.cmail__hint { margin-top: -.25rem; }
+.cform .btn-row { margin: 1.25rem 0; }
+.cform .i { width: 1.2em; height: 1.2em; }
+.cform [type='submit']:disabled { opacity: .7; cursor: progress; }
+.cform [hidden] { display: none !important; }

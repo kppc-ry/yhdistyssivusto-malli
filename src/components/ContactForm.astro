@@ -1,0 +1,155 @@
+---
+// Yhteydenottolomake. Lomake lähettää viestin sivuston omaan Cloudflare-reittiin /api/yhteydenotto,
+// (worker/index.ts), joka välittää sen yhdistyksen Google-skriptille (google-skripti/lomake.gs).
+// Ellei PUBLIC_CONTACT_FORM ole "true", lomakkeen paikalla näytetään sähköpostiohje.
+import { getData } from '../lib/content';
+import { aiheet } from '../lib/forms';
+import Icon from './Icon.astro';
+import '../styles/lomake.css';
+const y = await getData('yleiset');
+const enabled = import.meta.env.PUBLIC_CONTACT_FORM === 'true';
+const mail = y.sahkoposti && !y.sahkoposti.startsWith('[') ? y.sahkoposti : '';
+---
+{enabled ? (
+<form class="cform" id="lomake" data-cform novalidate>
+  <p class="label">Lähetä viesti</p>
+  <h2 class="cform__title">Laita <span class="hl">viestiä</span> suoraan tästä</h2>
+  <p class="muted">Vastaamme yleensä muutaman päivän sisällä. Kentät, joissa on tähti (*), ovat pakollisia.</p>
+  <div class="cform__notice">
+    <p><b>Älä kirjoita lomakkeeseen arkaluonteisia asioita</b>, kuten terveyteen tai henkilökohtaisiin vaikeuksiin liittyviä tietoja. Kerro mieluummin, että haluat jutella, niin sovitaan tapa.</p>
+    <p>Jos tarvitset apua heti, soita <a href="tel:112">112</a> tai ota yhteyttä <a href="https://sekasin.fi" rel="noopener">Sekasin-chattiin</a>.</p>
+  </div>
+
+  <div class="cform__grid">
+    <div class="field">
+      <label for="cf-nimi">Nimi *</label>
+      <input id="cf-nimi" name="name" type="text" autocomplete="name" required maxlength="100" />
+    </div>
+    <div class="field">
+      <label for="cf-email">Sähköposti *</label>
+      <input id="cf-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="200" />
+    </div>
+    <div class="field">
+      <label for="cf-puh">Puhelin <span class="muted">(vapaaehtoinen)</span></label>
+      <input id="cf-puh" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" />
+    </div>
+    <div class="field">
+      <label for="cf-aihe">Aihe *</label>
+      <select id="cf-aihe" name="aihe" required>
+        {aiheet.map((a) => <option value={a.id}>{a.label}</option>)}
+      </select>
+    </div>
+    <div class="field field--wide">
+      <label for="cf-viesti">Viesti *</label>
+      <textarea id="cf-viesti" name="message" rows="6" required maxlength="5000"></textarea>
+    </div>
+    <div class="field field--wide field--check">
+      <input id="cf-alle18" name="alle18" type="checkbox" />
+      <label for="cf-alle18">Olen alle 18-vuotias <span class="muted">(vapaaehtoinen: poistamme viestisi heti, kun asia on hoidettu)</span></label>
+    </div>
+    <div class="field field--wide field--check">
+      <input id="cf-ok" name="consent" type="checkbox" required />
+      <label for="cf-ok">Tietojani saa käyttää viestiini vastaamiseen. <a href="/tietosuoja/">Tietosuojaseloste</a> *</label>
+    </div>
+    <!-- Roskapostisuoja: ihmiset eivät näe tätä kenttää -->
+    <div class="hp" aria-hidden="true"><label for="cf-hp">Älä täytä</label><input id="cf-hp" type="checkbox" name="botcheck" tabindex="-1" /></div>
+  </div>
+
+  <p class="cform__error" data-cform-error role="alert" hidden></p>
+  <button type="submit" class="btn btn--primary" data-cform-submit><Icon name="posti" class="i" /> Lähetä viesti</button>
+  <div class="cform__done" data-cform-done tabindex="-1" hidden>
+    <p class="cform__done-title"><span class="hl">Kiitos!</span> Viesti on lähetetty.</p>
+    <p>Vastaamme antamaasi sähköpostiosoitteeseen.</p>
+  </div>
+</form>
+) : (
+<div class="cform" id="lomake" data-cmail data-mail={mail}>
+  <p class="label">Lähetä viesti</p>
+  <h2 class="cform__title">Laita <span class="hl">viestiä</span></h2>
+  <p>Lähetä viesti sähköpostilla. Vastaamme yleensä muutaman päivän sisällä.</p>
+  {mail && (<>
+    <p class="cmail__addr"><a href={`mailto:${mail}`} data-cmail-link>{mail}</a></p>
+    <p class="muted cmail__hint" data-cmail-hint hidden></p>
+    <div class="btn-row">
+      <a class="btn btn--primary" href={`mailto:${mail}`} data-cmail-link><Icon name="posti" class="i" /> Kirjoita sähköposti</a>
+      <button type="button" class="btn btn--ghost" data-cmail-copy>Kopioi osoite</button>
+    </div>
+  </>)}
+  <div class="cform__notice">
+    <p><b>Älä kirjoita viestiin arkaluonteisia asioita</b>, kuten terveyteen tai henkilökohtaisiin vaikeuksiin liittyviä tietoja. Kerro mieluummin, että haluat jutella, niin sovitaan tapa.</p>
+    <p>Jos tarvitset apua heti, soita <a href="tel:112">112</a> tai ota yhteyttä <a href="https://sekasin.fi" rel="noopener">Sekasin-chattiin</a>.</p>
+  </div>
+</div>
+)}
+
+<script>
+  import { aiheet } from '../lib/forms';
+  const ids: string[] = aiheet.map((a) => a.id);
+  // Sähköpostiohje: aihe valmiiksi viestin otsikkoon
+  document.querySelectorAll<HTMLElement>('[data-cmail]').forEach((box) => {
+    const mail = box.dataset.mail;
+    if (!mail) return;
+    const pre = new URLSearchParams(location.search).get('aihe');
+    const a = aiheet.find((x) => x.id === pre);
+    if (a) {
+      const subject = `Nettisivut: ${a.label}`;
+      box.querySelectorAll<HTMLAnchorElement>('[data-cmail-link]').forEach((l) => (l.href = `mailto:${mail}?subject=${encodeURIComponent(subject)}`));
+      const hint = box.querySelector<HTMLElement>('[data-cmail-hint]');
+      if (hint) { hint.textContent = `Aihe: ${a.label}`; hint.hidden = false; }
+    }
+    const copy = box.querySelector<HTMLButtonElement>('[data-cmail-copy]');
+    copy?.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(mail); copy.textContent = 'Kopioitu!'; }
+      catch { copy.textContent = mail; }
+      setTimeout(() => (copy.textContent = 'Kopioi osoite'), 2500);
+    });
+  });
+
+  document.querySelectorAll<HTMLFormElement>('[data-cform]').forEach((form) => {
+    const err = form.querySelector<HTMLElement>('[data-cform-error]')!;
+    const btn = form.querySelector<HTMLButtonElement>('[data-cform-submit]')!;
+    const done = form.querySelector<HTMLElement>('[data-cform-done]')!;
+    const select = form.querySelector<HTMLSelectElement>('select[name="aihe"]')!;
+
+    // Aihe valmiiksi linkistä: ?aihe=vapaaehtoinen
+    const pre = new URLSearchParams(location.search).get('aihe');
+    if (pre && ids.includes(pre)) select.value = pre;
+
+    const showError = (msg: string, field?: HTMLElement | null) => {
+      err.textContent = msg; err.hidden = false; field?.focus();
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      err.hidden = true;
+      form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+      const invalid = Array.from(form.querySelectorAll<HTMLInputElement>('input, textarea, select')).find((el) => !el.checkValidity());
+      if (invalid) {
+        invalid.setAttribute('aria-invalid', 'true');
+        const label = form.querySelector(`label[for="${invalid.id}"]`)?.textContent?.replace('*', '').trim() ?? 'kenttä';
+        return showError(invalid.type === 'checkbox' ? 'Hyväksy tietojen käyttö ennen lähettämistä.' : invalid.type === 'email' && invalid.value ? 'Tarkista sähköpostiosoite.' : `Täytä kenttä: ${label}.`, invalid);
+      }
+      const d = new FormData(form);
+      if (d.get('botcheck')) return; // botti
+      const aihe = aiheet.find((a) => a.id === d.get('aihe'))?.label ?? 'Yleinen';
+      btn.disabled = true; btn.textContent = 'Lähetetään…';
+      try {
+        const res = await fetch('/api/yhteydenotto', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            nimi: d.get('name'), email: d.get('email'), puhelin: d.get('phone') || '', aihe, viesti: d.get('message'), alle18: d.get('alle18') === 'on', ansa: d.get('botcheck') ? 1 : 0,
+          }),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json.success) throw new Error(json.message || `HTTP ${res.status}`);
+        Array.from(form.children).forEach((c) => { if (c !== done) (c as HTMLElement).hidden = true; });
+        done.hidden = false; done.focus();
+      } catch (e2) {
+        console.warn('Lomakkeen lähetys epäonnistui', e2);
+        showError('Viestin lähetys epäonnistui. Kokeile hetken päästä uudelleen tai lähetä sähköpostia alla olevaan osoitteeseen.');
+        btn.disabled = false; btn.textContent = 'Lähetä viesti';
+      }
+    });
+  });
+</script>

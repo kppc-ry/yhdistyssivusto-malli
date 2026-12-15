@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import TextSection from '../components/TextSection.astro';
+import Icon from '../components/Icon.astro';
+import { formLink } from '../lib/forms';
+---
+<Base title="Tue toimintaa" description="Tue nuorten omaa tilaa: vapaaehtoistoiminta, yritysyhteistyö ja lahjoitukset.">
+  <PageHero label="Tue toimintaa" title="Tule *mukaan*" intro="Nuorisotila syntyy vapaaehtoisten, kumppaneiden ja tukijoiden avulla. Jokainen panos näkyy."
+    anchors={[{ href: '/liity/', label: '#JÄSENEKSI' }, { href: '#vapaaehtoiseksi', label: '#VAPAAEHTOISEKSI' }, { href: '#yritysyhteistyo', label: '#YRITYKSILLE' }, { href: '#lahjoitukset', label: '#LAHJOITUKSET' }]} />
+
+  <section class="section" id="vapaaehtoiseksi" aria-labelledby="vapaaehtoiseksi-otsikko">
+    <div class="wrap">
+      <TextSection id="vapaaehtoiseksi" anchor="vapaaehtoiseksi" />
+      <a class="btn btn--primary cta" href={formLink('vapaaehtoinen')}><Icon name="sydan" class="i" /> Ilmoittaudu vapaaehtoiseksi</a>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="yritysyhteistyo" aria-labelledby="yritysyhteistyo-otsikko">
+    <div class="wrap">
+      <TextSection id="yritysyhteistyo" anchor="yritysyhteistyo" />
+      <a class="btn btn--primary cta" href={formLink('yhteistyo')}><Icon name="kadet" class="i" /> Kysy yhteistyöstä</a>
+    </div>
+  </section>
+
+  <section class="section" id="lahjoitukset" aria-labelledby="lahjoitukset-otsikko">
+    <div class="wrap">
+      <TextSection id="lahjoitukset" anchor="lahjoitukset" />
+      <p class="badge notice">Rahalahjoitukset avataan, kun rahankeräysasiat on selvitetty</p>
+      <div><a class="btn btn--ghost cta" href={formLink('lahjoitus')}><Icon name="kolikko" class="i" /> Tarjoa tavaralahjoitusta</a></div>
+    </div>
+  </section>
+</Base>
+<style>
+  .cta { margin-top: 1.5rem; }
+  .cta :global(.i) { width: 1.2em; height: 1.2em; }
+  .notice { margin-top: 1.5rem; color: var(--accent-2); }
+</style>

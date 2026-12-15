@@ -1,0 +1,11 @@
+---
+// Näyttää yhden Markdown-tekstin (src/content/tekstit/fi/<id>.md).
+import { getText } from '../lib/content';
+import SectionHead from './SectionHead.astro';
+interface Props { id: string; anchor?: string; level?: 'h1' | 'h2' }
+const { id, anchor, level } = Astro.props;
+const t = await getText(id);
+---
+<SectionHead label={t.label} title={t.otsikko} intro={t.ingressi} level={level} id={anchor ? `${anchor}-otsikko` : undefined} />
+<div class="prose"><t.Content /></div>
+<slot />

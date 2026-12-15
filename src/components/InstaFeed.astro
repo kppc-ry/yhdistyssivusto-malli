@@ -1,0 +1,62 @@
+---
+// Instagram-syöte Behold.so-widgetillä. Widget ladataan vasta, kun käyttäjä painaa nappia:
+// silloin sivulta ei lähde pyyntöjä kolmansille osapuolille ilman käyttäjän valintaa.
+import { config } from '../lib/config';
+import { getData } from '../lib/content';
+import Icon from './Icon.astro';
+const y = await getData('yleiset');
+const feedId = config.behold.feedId;
+---
+<div class="insta" data-insta data-feed={feedId}>
+  <div class="insta__ph" data-insta-ph>
+    <div class="insta__grid" aria-hidden="true">
+      {Array.from({ length: 6 }).map((_, i) => <span class={`insta__tile t${i}`}></span>)}
+    </div>
+    <div class="insta__cta">
+      <Icon name="instagram" class="insta__icon" />
+      {feedId ? (
+        <>
+          <p>Syöte ladataan Instagramista (Behold.so) vasta, kun painat nappia.</p>
+          <button type="button" class="btn btn--primary" data-insta-load>Näytä Instagram-syöte</button>
+        </>
+      ) : (
+        <p><strong>Somesyöte tulossa.</strong> <span class="muted">[TÄYDENNÄ: Behold.so-syötteen ID ympäristömuuttujaan PUBLIC_BEHOLD_FEED_ID]</span></p>
+      )}
+      {y.instagram && <a class="insta__link" href={y.instagram} rel="noopener">Avaa Instagram <Icon name="nuoli" class="i" /></a>}
+    </div>
+  </div>
+  <div data-insta-target></div>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-insta]').forEach((root) => {
+    const btn = root.querySelector<HTMLButtonElement>('[data-insta-load]');
+    btn?.addEventListener('click', () => {
+      const feed = root.dataset.feed!;
+      if (!document.querySelector('script[data-behold]')) {
+        const s = document.createElement('script');
+        s.type = 'module'; s.src = 'https://w.behold.so/widget.js'; s.dataset.behold = '';
+        document.head.append(s);
+      }
+      const w = document.createElement('behold-widget');
+      w.setAttribute('feed-id', feed);
+      root.querySelector('[data-insta-target]')!.append(w);
+      root.querySelector<HTMLElement>('[data-insta-ph]')!.hidden = true;
+      (w as HTMLElement).setAttribute('tabindex', '-1');
+    });
+  });
+</script>
+<style>
+  .insta__ph { position: relative; border: 2px solid var(--line); overflow: hidden; }
+  .insta__ph[hidden] { display: none; }
+  .insta__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; opacity: .35; }
+  @media (min-width: 760px) { .insta__grid { grid-template-columns: repeat(6, 1fr); } }
+  .insta__tile { aspect-ratio: 1; background: var(--surface-2); }
+  .insta__tile.t1, .insta__tile.t4 { background: repeating-linear-gradient(45deg, #222 0 10px, #2a2a2a 10px 20px); }
+  .insta__tile.t2 { background: radial-gradient(circle at 30% 40%, rgba(255,255,255,.5), transparent 55%), var(--surface-2); }
+  .insta__tile.t5 { background: radial-gradient(circle at 70% 60%, rgba(255, 255, 255,.4), transparent 55%), var(--surface-2); }
+  .insta__cta { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .75rem; text-align: center; padding: 1rem; background: linear-gradient(transparent, rgba(11,11,11,.85) 30%); }
+  .insta__cta p { margin: 0; max-width: 30rem; }
+  .insta :global(.insta__icon) { width: 2.5rem; height: 2.5rem; color: var(--accent); }
+  .insta__link { font-family: var(--font-mono); font-weight: 700; font-size: .85rem; text-transform: uppercase; letter-spacing: .08em; display: inline-flex; gap: .4em; align-items: center; }
+  .insta :global(.i) { width: 1.1em; height: 1.1em; }
+</style>

@@ -1,0 +1,8 @@
+hero_label: Tutustu yhdistykseen
+hero_otsikko: Nuorten *oma* paikka
+hero_teksti: Tämä on esimerkkiteksti. Vaihda tilalle oman yhdistyksesi esittely.
+hero_kuva: ""
+hero_kuva_alt: ""
+tagit: ["#NUORET", "#YHTEISÖ"]
+tilastot:
+  - { luku: "100 %", teksti: esimerkkiä }

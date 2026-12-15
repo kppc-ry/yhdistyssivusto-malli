@@ -1,0 +1,40 @@
+---
+// Paikka nuorten omalle kuvalle. Jos kuvaa ei ole vielä lisätty, näytetään graafinen placeholder.
+import { Image } from 'astro:assets';
+import { resolveImage } from '../lib/content';
+interface Props { src?: string; alt?: string; label?: string; shape?: 'slant' | 'tilt' | 'plain'; ratio?: string; widths?: number[]; sizes?: string; eager?: boolean }
+const { src, alt = '', label = 'Nuorten oma kuva tähän', shape = 'plain', ratio = '4 / 3', widths = [480, 800, 1200, 1600], sizes = '(min-width: 900px) 50vw, 100vw', eager = false } = Astro.props;
+const img = resolveImage(src);
+---
+<figure class={`photo photo--${shape}`} style={`--ratio:${ratio}`}>
+  {img ? (
+    <Image src={img} alt={alt} widths={widths} sizes={sizes} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} />
+  ) : (
+    <div class="photo__ph" role="img" aria-label="Kuvapaikka – kuva lisätään myöhemmin">
+      <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#2a2a2a" /></pattern>
+        </defs>
+        <rect width="400" height="300" fill="#141414" />
+        <rect width="400" height="300" fill="url(#dots)" />
+        <path d="M-20 230 C 80 170, 140 260, 230 200 S 360 120, 430 160" stroke="#ffd21f" stroke-width="18" fill="none" stroke-linecap="round" opacity=".9" />
+        <path d="M-20 255 C 90 215, 170 285, 260 235 S 380 175, 430 200" stroke="#2ee6f0" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7" />
+        <circle cx="318" cy="70" r="5" fill="#ffffff" /><circle cx="333" cy="86" r="2.5" fill="#ffffff" /><circle cx="305" cy="92" r="1.8" fill="#ffffff" />
+      </svg>
+      <span class="photo__tag"><span aria-hidden="true">📷</span> {label}</span>
+    </div>
+  )}
+</figure>
+<style>
+  .photo { margin: 0; position: relative; aspect-ratio: var(--ratio); overflow: hidden; background: var(--surface); }
+  .photo :global(img), .photo__ph, .photo__ph svg { width: 100%; height: 100%; object-fit: cover; }
+  .photo__ph { position: relative; }
+  .photo__tag {
+    position: absolute; left: 1rem; bottom: 1rem; transform: rotate(-3deg);
+    font-family: var(--font-mono); font-weight: 700; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase;
+    background: var(--text); color: var(--ink); padding: .35em .7em; box-shadow: 3px 3px 0 #000;
+  }
+  .photo--slant { clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%); }
+  .photo--tilt { transform: rotate(1.5deg); border: 4px solid var(--accent); box-shadow: -10px 10px 0 var(--shade); overflow: visible; }
+  .photo--tilt > * { overflow: hidden; }
+</style>

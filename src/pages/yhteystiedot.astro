@@ -1,0 +1,62 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import ContactForm from '../components/ContactForm.astro';
+import { getData } from '../lib/content';
+const y = await getData('yleiset');
+const mail = y.sahkoposti && !y.sahkoposti.startsWith('[') ? y.sahkoposti : '';
+const katuOk = !!y.osoite.katu && !y.osoite.katu.startsWith('[');
+const addr = [y.osoite.katu, `${y.osoite.postinumero} ${y.osoite.kaupunki}`].join(', ');
+const mapUrl = !katuOk ? '' : `https://www.openstreetmap.org/search?query=${encodeURIComponent(addr)}`;
+---
+<Base title="Yhteystiedot" description="Ota yhteyttä yhdistykseen.">
+  <PageHero label="Yhteystiedot" title="Ota *yhteyttä*" intro="Vanhempi, nuori, kumppani tai kaupungin edustaja: kysy rohkeasti. Viestin voi lähettää suoraan tältä sivulta." />
+  <section class="section">
+    <div class="wrap form-wrap">
+      <ContactForm />
+    </div>
+  </section>
+  <section class="section section--alt" aria-label="Muut yhteystiedot">
+    <div class="wrap contact">
+      <div class="card">
+        <Icon name="posti" class="card__icon" />
+        <p class="label">Sähköposti</p>
+        <p class="contact__big">{mail ? <a href={`mailto:${mail}`}>{mail}</a> : y.sahkoposti}</p>
+        {y.puhelin && <p><a href={`tel:${y.puhelin.replace(/\s/g, '')}`}>{y.puhelin}</a></p>}
+      </div>
+      <div class="card">
+        <Icon name="sijainti" class="card__icon" />
+        <p class="label">Sijainti</p>
+        <p class="contact__big">Esimerkkilä</p>
+        {katuOk ? <p>{y.osoite.katu}<br />{y.osoite.postinumero} {y.osoite.kaupunki}</p> : <p>{y.osoite.kaupunki}. Nuorisotilan tarkka paikka varmistuu myöhemmin.</p>}
+        {mapUrl && <p><a href={mapUrl} rel="noopener">Näytä kartalla</a></p>}
+      </div>
+      <div class="card">
+        <Icon name="instagram" class="card__icon" />
+        <p class="label">Some</p>
+        <ul class="contact__links">
+          <li>{y.instagram ? <a href={y.instagram} rel="noopener">Instagram</a> : <span>Instagram [TÄYDENNÄ]</span>}</li>
+          <li>{y.tiktok ? <a href={y.tiktok} rel="noopener">TikTok</a> : <span>TikTok [TÄYDENNÄ]</span>}</li>
+        </ul>
+      </div>
+    </div>
+    <div class="wrap">
+      <dl class="org">
+        <div><dt>Virallinen nimi</dt><dd>{y.nimi}</dd></div>
+        <div><dt>Y-tunnus</dt><dd>{y.ytunnus}</dd></div>
+      </dl>
+    </div>
+  </section>
+</Base>
+<style>
+  .form-wrap { max-width: 52rem; }
+  .contact { display: grid; gap: 1.75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
+  .contact .card p { color: var(--text); }
+  .contact__big { font-family: var(--font-display); font-size: 1.6rem; text-transform: uppercase; line-height: 1.15; word-break: break-word; }
+  .contact .label { margin-bottom: .4rem; }
+  .contact__links { list-style: none; padding: 0; margin: 0; font-size: 1.1rem; }
+  .org { margin: 3rem 0 0; display: flex; flex-wrap: wrap; gap: 1rem 3rem; font-family: var(--font-mono); font-size: .9rem; }
+  .org dt { color: var(--muted); text-transform: uppercase; letter-spacing: .1em; font-size: .75rem; }
+  .org dd { margin: 0; }
+</style>

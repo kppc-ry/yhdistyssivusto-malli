@@ -1,0 +1,9 @@
+jasenyydet:
+  - id: varsinainen
+    nimi: Varsinainen jäsen
+    hinta: "[TÄYDENNÄ: maksu]"
+    kuvaus: Yksityishenkilölle tai yhteisölle, joka hyväksyy yhdistyksen tarkoituksen ja säännöt. Varsinaisella jäsenellä on yksi ääni yhdistyksen kokouksissa.
+  - id: kannatus
+    nimi: Kannatusjäsen
+    hinta: "[TÄYDENNÄ: maksu]"
+    kuvaus: Yksityishenkilölle tai yhteisölle, joka haluaa tukea toimintaa. Kannatusjäsenellä on kokouksissa läsnäolo- ja puheoikeus.

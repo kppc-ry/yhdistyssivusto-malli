@@ -1,0 +1,132 @@
+---
+import Base from '../layouts/Base.astro';
+import PhotoSlot from '../components/PhotoSlot.astro';
+import OpeningHours from '../components/OpeningHours.astro';
+import Events from '../components/Events.astro';
+import InstaFeed from '../components/InstaFeed.astro';
+import SectionHead from '../components/SectionHead.astro';
+import TextSection from '../components/TextSection.astro';
+import Icon from '../components/Icon.astro';
+import { getData, highlight } from '../lib/content';
+const y = await getData('yleiset');
+const e = await getData('etusivu');
+const t = await getData('toiminta');
+const tapeWords = ['Pelit', 'Biljardi', 'Kaverit', 'Läksyt', 'Työpajat', 'Teemaillat', 'Pelit', 'Biljardi', 'Kaverit'];
+---
+<Base>
+  <section class="hero">
+    <div class="wrap hero__grid">
+      <div class="hero__text">
+        {e.hero_label && <a class="badge hero__badge" href="/yhdistys/">{e.hero_label} <span aria-hidden="true">→</span></a>}
+        <h1 set:html={highlight(e.hero_otsikko)} />
+        {e.hero_teksti && <p class="lead">{e.hero_teksti}</p>}
+        <div class="btn-row">
+          <a class="btn btn--primary" href="/tue-toimintaa/#vapaaehtoiseksi">Tule mukaan <Icon name="nuoli" class="i" /></a>
+          <a class="btn btn--ghost" href="/nuorisotila/">Mikä nuorisotila?</a>
+        </div>
+        {e.tagit.length > 0 && (
+          <ul class="stickers hero__tags" aria-label="Tagit">{e.tagit.map((tag) => <li class="sticker">{tag}</li>)}</ul>
+        )}
+      </div>
+      <div class="hero__media">
+        <div class="hero__logo" aria-hidden="true">{y.lyhenne}</div>
+      </div>
+    </div>
+  </section>
+
+  {e.hero_kuva && <div class="wrap hero__photo"><PhotoSlot src={e.hero_kuva} alt={e.hero_kuva_alt} ratio="16 / 9" sizes="(min-width: 1152px) 72rem, 100vw" /></div>}
+
+  <div class="tape" aria-hidden="true">{tapeWords.map((w) => <span>{w}</span>)}</div>
+
+  {e.tilastot.length > 0 && (
+    <section class="stats" aria-label="Lukuina">
+      <div class="wrap">
+        <dl class="stats__row">
+          {e.tilastot.map((s) => (<div class="stat"><dt>{s.teksti}</dt><dd>{s.luku}</dd></div>))}
+        </dl>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="wrap split">
+      <div><TextSection id="etusivu-esittely" /></div>
+      <OpeningHours />
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="arvot-otsikko">
+    <div class="wrap">
+      <SectionHead label="Toiminnan kärjet" title="Mistä *me* ollaan" id="arvot-otsikko" />
+      <ul class="cards" role="list">
+        {t.arvot.map((a) => (
+          <li class="card"><Icon name={a.ikoni} class="card__icon" /><h3>{a.otsikko}</h3><p>{a.teksti}</p></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="tapahtumat-otsikko">
+    <div class="wrap">
+      <SectionHead label="Tulossa" title="Seuraavat *tapahtumat*" id="tapahtumat-otsikko" />
+      <Events limit={3} showAllLink />
+    </div>
+  </section>
+
+  <section class="section section--alt" id="instagram" aria-labelledby="insta-otsikko">
+    <div class="wrap">
+      <SectionHead label="Some" title="Mitä *meillä* tapahtuu" id="insta-otsikko" intro="Kuvat ja videot tekevät nuoret itse." />
+      <InstaFeed />
+    </div>
+  </section>
+
+  <section class="section" aria-label="Lue lisää">
+    <div class="wrap promo">
+      <a class="promo__card promo__card--y" href="/tue-toimintaa/">
+        <span class="label">Tue toimintaa</span>
+        <span class="promo__title">Lahjoita, sponsoroi tai tule vapaaehtoiseksi</span>
+        <Icon name="nuoli" class="promo__arrow" />
+      </a>
+      <a class="promo__card" href="/yhteistyo/">
+        <span class="label">Yhteistyö</span>
+        <span class="promo__title">Tehdään <span class="hl">yhdessä</span> parempi paikka nuorille</span>
+        <Icon name="nuoli" class="promo__arrow" />
+      </a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { padding-block: clamp(2.5rem, 8vw, 5rem) clamp(3.5rem, 8vw, 5rem); overflow: hidden; }
+  .hero__grid { display: grid; gap: 1.75rem 3rem; align-items: center; }
+  @media (min-width: 900px) { .hero__grid { grid-template-columns: 1fr 1.15fr; } }
+  .hero__badge { margin-bottom: 1.25rem; min-height: 44px; display: inline-flex; align-items: center; gap: .5em; text-decoration: none; }
+  .hero__badge:hover { text-decoration: underline; }
+  .hero h1 { font-size: clamp(3rem, 12vw, 5.75rem); margin-bottom: .35em; }
+  .hero .lead { margin-bottom: 1.75rem; }
+  .hero__tags { margin-top: 2rem; }
+  .hero__media { position: relative; width: 100%; order: -1; }
+  @media (min-width: 900px) { .hero__media { order: 0; } }
+  .hero__logo { display: grid; place-items: center; aspect-ratio: 16 / 10; background: var(--yellow); color: var(--ink); font-family: var(--font-display); font-size: clamp(3rem, 9vw, 7rem); transform: rotate(-2deg); }
+  .hero__photo { margin-bottom: 3rem; }
+  .hero :global(.i), .promo :global(.i) { width: 1.2em; height: 1.2em; }
+
+  .stats { padding-block: 4rem 1rem; }
+  .stats__row { display: grid; gap: 1.5rem; margin: 0; }
+  @media (min-width: 700px) { .stats__row { grid-template-columns: repeat(3, 1fr); } }
+  .stat { display: flex; flex-direction: column-reverse; border-left: 4px solid var(--yellow); padding-left: 1.25rem; }
+  .stat dd { margin: 0; font-family: var(--font-display); font-size: clamp(3.5rem, 12vw, 5.5rem); line-height: 1; color: var(--accent); }
+  .stat dt { font-family: var(--font-mono); font-weight: 700; text-transform: uppercase; letter-spacing: .1em; font-size: .85rem; color: var(--muted); }
+
+  .cards { list-style: none; padding: 0; margin: 0; }
+
+  .promo { display: grid; gap: 1.5rem; }
+  @media (min-width: 800px) { .promo { grid-template-columns: 1fr 1fr; } }
+  .promo__card { position: relative; display: flex; flex-direction: column; gap: .5rem; min-height: 15rem; padding: 2rem; text-decoration: none; color: var(--text); background: var(--surface); border: 2px solid var(--line); box-shadow: var(--shadow); transition: transform .15s ease; }
+  .promo__card:hover { transform: translate(-3px, -3px); color: var(--text); border-color: var(--accent); }
+  .promo__card--y { background: var(--yellow); color: var(--ink); border-color: var(--yellow); box-shadow: 6px 6px 0 var(--accent-2); }
+  .promo__card--y:hover { color: var(--ink); }
+  .promo__card--y .label { color: var(--ink); }
+  .promo__title { font-family: var(--font-display); text-transform: uppercase; font-size: clamp(1.9rem, 5vw, 2.6rem); line-height: 1.05; max-width: 16ch; }
+  .promo :global(.promo__arrow) { position: absolute; right: 1.5rem; bottom: 1.5rem; width: 2.5rem; height: 2.5rem; }
+</style>

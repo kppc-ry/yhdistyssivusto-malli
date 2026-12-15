@@ -1,0 +1,12 @@
+---
+// Tekstilogo. Vaihda tähän oma kuva: <img src="/logo.svg" alt="" />
+import { getData } from '../lib/content';
+interface Props { variant?: 'mark' | 'full' }
+const { variant = 'mark' } = Astro.props;
+const y = await getData('yleiset');
+---
+<a href="/" class:list={['logo', `logo--${variant}`]} aria-label={`${y.lyhenne} – etusivulle`}>{y.lyhenne}</a>
+<style>
+  .logo { display: inline-block; font-family: var(--font-display); color: var(--text); text-decoration: none; line-height: 1; font-size: 1.9rem; white-space: nowrap; }
+  .logo--full { font-size: 3.5rem; }
+</style>

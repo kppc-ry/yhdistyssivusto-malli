@@ -1,0 +1,71 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { getData } from '../lib/content';
+const y = await getData('yleiset');
+const year = new Date().getFullYear();
+const mail = y.sahkoposti && !y.sahkoposti.startsWith('[') ? y.sahkoposti : '';
+---
+<footer class="site-footer">
+  <div class="drips" aria-hidden="true"></div>
+  <div class="wrap site-footer__grid">
+    <div class="stack">
+      <Logo variant="full" />
+      <p class="muted">{y.nimi}</p>
+      <ul class="social" aria-label="Some">
+        <li>{y.instagram ? <a href={y.instagram} rel="noopener"><Icon name="instagram" label="Instagram" /></a> : <span class="social__todo" title="[TÄYDENNÄ: Instagram-linkki]"><Icon name="instagram" label="Instagram (linkki puuttuu)" /></span>}</li>
+        <li>{y.tiktok ? <a href={y.tiktok} rel="noopener"><Icon name="tiktok" label="TikTok" /></a> : <span class="social__todo" title="[TÄYDENNÄ: TikTok-linkki]"><Icon name="tiktok" label="TikTok (linkki puuttuu)" /></span>}</li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="site-footer__h">Yhteystiedot</h2>
+      <address>
+        {mail ? <a href={`mailto:${mail}`}>{mail}</a> : <span>{y.sahkoposti}</span>}<br />
+        {y.puhelin && <><a href={`tel:${y.puhelin.replace(/\s/g, '')}`}>{y.puhelin}</a><br /></>}
+        {y.osoite.katu && <>{y.osoite.katu}<br /></>}
+        {y.osoite.postinumero} {y.osoite.kaupunki}
+      </address>
+      <p style="margin-top:1rem"><a class="btn btn--ghost" href="/yhteystiedot/#lomake">Lähetä viesti</a></p>
+    </div>
+    <nav aria-label="Alatunnisteen linkit">
+      <h2 class="site-footer__h">Sivut</h2>
+      <ul class="site-footer__links">
+        <li><a href="/nuorisotila/">Nuorisotila</a></li>
+        <li><a href="/tapahtumat/">Toiminta ja tapahtumat</a></li>
+        <li><a href="/yhdistys/">Yhdistys</a></li>
+        <li><a href="/yhteistyo/">Yhteistyö</a></li>
+        <li><a href="/tue-toimintaa/">Tue toimintaa</a></li>
+        <li><a href="/saannot/">Säännöt</a></li>
+        <li><a href="/liity/">Liity jäseneksi</a></li>
+        <li><a href="/yhteystiedot/">Yhteystiedot</a></li>
+        <li><a href="/tietosuoja/">Tietosuojaseloste</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="wrap site-footer__bottom">
+    <span>© {year} {y.nimi}</span>
+    <span>Y-tunnus: {y.ytunnus}</span>
+    <span>Ei seurantaevästeitä.</span>
+  </div>
+</footer>
+<style>
+  .site-footer { background: #000; padding-top: 0; margin-top: 0; }
+  .site-footer__grid { display: grid; gap: 2.5rem; padding-bottom: 2.5rem; }
+  @media (min-width: 760px) { .site-footer__grid { grid-template-columns: 1.3fr 1fr 1fr; } }
+  .site-footer__h { font-family: var(--font-mono); font-size: .8rem; letter-spacing: .14em; color: var(--accent-2); margin-bottom: 1rem; }
+  address { font-style: normal; color: var(--muted); }
+  .site-footer__links { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 1.5rem; }
+  @media (min-width: 760px) { .site-footer__links { columns: 1; } }
+  .site-footer__links li { margin-bottom: .55rem; break-inside: avoid; }
+  .site-footer__links a { color: var(--text); text-decoration: none; }
+  .site-footer__links a:hover { color: var(--accent); text-decoration: underline; }
+  .social { display: flex; gap: .75rem; list-style: none; margin: 1rem 0 0; padding: 0; }
+  .social a, .social__todo { display: grid; place-items: center; width: 48px; height: 48px; border: 2px solid var(--line); color: var(--text); }
+  .social a:hover { border-color: var(--accent); color: var(--accent); }
+  .social__todo { opacity: .45; }
+  .social :global(svg) { width: 24px; height: 24px; }
+  .site-footer__bottom {
+    display: flex; flex-wrap: wrap; gap: .5rem 2rem; padding-block: 1.25rem 2rem; border-top: 1px solid var(--line);
+    font-family: var(--font-mono); font-size: .75rem; color: var(--muted);
+  }
+</style>
